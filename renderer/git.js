@@ -105,6 +105,10 @@ export function init(el) {
   function updatePushBtn() {
     pushBtn.disabled = busy || !dest();
   }
+  function pushLabel() {
+    const d = dest();
+    pushBtn.textContent = d ? `${current?.files?.length ? 'Commit & push' : 'Push'} to ${d}` : 'Push';
+  }
   function renderDest() {
     const r = remotes.remotes;
     const d = dest();
@@ -115,7 +119,7 @@ export function init(el) {
     one.title = one.textContent;
     destSel.replaceChildren(...(d ? [] : [new Option('Choose…', '')]), ...r.map((x) => new Option(destText(x), x.name)));
     destSel.value = d || '';
-    pushBtn.textContent = d ? `Push to ${d}` : 'Push';
+    pushLabel();
     pushBtn.title = d && current?.branch ? `Push ${current.branch} to ${findRemote(d).repo || findRemote(d).url}` : 'Choose a destination first';
     updatePushBtn();
     if (!r.length && current?.isRepo && form.hidden) openForm(false);
@@ -268,6 +272,7 @@ export function init(el) {
     }
     $('[data-act="stage-all"]').hidden = !changed().length;
     updateCommitBtn();
+    pushLabel();
   }
 
   // One status call at a time; triggers that land meanwhile collapse into exactly one more run.
@@ -330,8 +335,23 @@ export function init(el) {
     if (remotes.current && d !== remotes.current
       && !window.confirm(`Push branch “${current.branch}” to ${where} (remote “${d}”)?\n\nThe branch tracks “${remotes.current}”; Pull keeps using that.`)) return;
     const branch = current.branch;
+    // Push only sends commits. People press Push with uncommitted work and nothing goes up, so offer to commit it first.
+    const files = current.files || [];
+    let committed = '';
+    if (files.length) {
+      const message = msg.value.trim() || (files.length === 1 ? `Update ${files[0].path.split('/').pop()}` : `Update ${files.length} files`);
+      const n = `${files.length} changed file${files.length > 1 ? 's' : ''}`;
+      if (window.confirm(`${n} not committed yet. Push only sends commits (saved snapshots of your changes).\n\nCommit all of them as “${message}” and push to ${where}?\n\nCancel leaves them out of this push.`)) {
+        const root = current.root;
+        const todo = changed().map((f) => f.path);
+        if (todo.length && !(await act(() => window.api.git.stage(root, todo)))?.ok) return;
+        if (!(await act(() => window.api.git.commit(state.folder, message), 'Committed.'))?.ok) return;
+        msg.value = '';
+        committed = `Committed ${n}. `;
+      } else if (!current.ahead && current.upstream) return say('Nothing was pushed: your changes are not committed.');
+    }
     const r = await act(() => window.api.git.push(state.folder, d));
-    if (r?.ok) say(`Pushed ${branch} to ${d} · ${where}.`);
+    if (r?.ok) say(`${committed}Pushed ${branch} to ${d} · ${where}. A project that deploys from GitHub starts its deploy now.`);
   });
   destSel.addEventListener('change', () => {
     if (!destSel.value) return;

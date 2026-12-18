@@ -29,7 +29,7 @@ export function init(el) {
 
   const sync = () => {
     run.disabled = !input.value.trim();
-    note.textContent = pending || (input.value.trim() ? 'Runs in a terminal tab, after you confirm.' : 'No deploy script found in package.json. Type the command this project uses; it is remembered for this folder.');
+    note.textContent = pending || (input.value.trim() ? 'Runs in a terminal tab, after you confirm.' : 'No deploy script found in package.json. If this project deploys automatically from GitHub (Vercel, Cloudflare Pages, Netlify), Push is the deploy and nothing is needed here. Otherwise type the command it uses; it is remembered for this folder.');
   };
 
   on('folder', async (folder) => {
