@@ -29,6 +29,10 @@ contextBridge.exposeInMainWorld('api', {
     // status files also carry line counts: { path, index, worktree, added, deleted } (numbers vs HEAD; null for binary)
     watch: inv('git:watch'), // (cwd | null) -> void. Watch this folder for file changes (replaces any previous watch; null stops)
     onChanged: on('git:changed'), // cb() -> unsubscribe. Fired (debounced) when files under the watched folder change
+    branches: inv('git:branches'), // (cwd) -> { ok, current, branches: [{ name, remote }], error } local first; remote = true for remote-only branches (name without the remote prefix)
+    checkout: inv('git:checkout'), // (cwd, name) switches branch (a remote-only name creates the local tracking branch); refuses nothing itself, git's own safety applies
+    createBranch: inv('git:createBranch'), // (cwd, name) creates the branch from HEAD and switches to it
+    discard: inv('git:discard'), // (cwd, paths[]) throws away uncommitted changes to these files (untracked files are deleted). The caller must confirm first
     diff: inv('git:diff'), // (cwd, path relative to root) -> { ok, original, modified, error } original = HEAD text ('' if new), modified = file on disk ('' if deleted)
   },
   github: {
@@ -45,6 +49,13 @@ contextBridge.exposeInMainWorld('api', {
     kill: send('pty:kill'), // (id)
     onData: on('pty:data'), // cb(id, data) -> unsubscribe
     onExit: on('pty:exit'), // cb(id) -> unsubscribe
+  },
+  search: {
+    files: inv('search:files'), // (root) -> { ok, files: [paths relative to root], truncated, error } respects .gitignore in a repo; skips .git and node_modules otherwise
+    text: inv('search:text'), // (root, query) -> { ok, matches: [{ path, line, text }], truncated, error } literal, case-insensitive; path relative to root, line is 1-based
+  },
+  shell: {
+    openExternal: inv('shell:openExternal'), // (url) -> { ok, error } opens in the default browser; only http(s) URLs on localhost / 127.0.0.1 / [::1] are allowed
   },
   claude: {
     listSessions: inv('claude:listSessions'), // (cwd) -> [{ id, title, mtime }] newest first

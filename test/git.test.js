@@ -237,3 +237,79 @@ test('push to a chosen remote keeps the tracked upstream', async () => {
   assert.match((await git.push(dir, 'origin')).error, /Not on a branch/);
   assert.match((await git.push(tmp())).error, /Not a git repository/);
 });
+
+test('branches, createBranch, checkout', async () => {
+  const base = tmp();
+  const bare = path.join(base, 'o.git');
+  await ok(git.run(['init', '-q', '--bare', '-b', 'main', bare], base));
+  const dir = path.join(base, 'w');
+  await ok(git.run(['init', '-q', '-b', 'main', dir], base));
+  await identity(dir);
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'a');
+  await ok(git.stage(dir, ['a.txt']));
+  await ok(git.commit(dir, 'a'));
+  await ok(git.run(['remote', 'add', 'origin', bare], dir));
+  await ok(git.run(['push', '-q', 'origin', 'main', 'main:remote-only'], dir));
+  await ok(git.run(['remote', 'set-head', 'origin', 'main'], dir));
+
+  for (const bad of ['-x', '', '  ', 7]) assert.strictEqual((await git.createBranch(dir, bad)).ok, false, String(bad));
+  await ok(git.createBranch(dir, 'feature'));
+  assert.deepStrictEqual(await ok(git.branches(dir)), {
+    ok: true, current: 'feature', error: null,
+    branches: [{ name: 'feature', remote: false }, { name: 'main', remote: false }, { name: 'remote-only', remote: true }],
+  });
+
+  await ok(git.checkout(dir, 'main'));
+  assert.strictEqual((await git.status(dir)).branch, 'main');
+  await ok(git.checkout(dir, 'remote-only')); // creates the local tracking branch
+  const s = await ok(git.status(dir));
+  assert.strictEqual(s.branch, 'remote-only');
+  assert.strictEqual(s.upstream, 'origin/remote-only');
+  assert.strictEqual((await git.checkout(dir, '-f')).ok, false);
+  assert.strictEqual((await git.checkout(dir, 'nope')).ok, false);
+  assert.strictEqual((await git.branches(tmp())).ok, false, 'not a repo');
+});
+
+test('discard: tracked, staged new, untracked; others left alone', async () => {
+  const dir = tmp();
+  await ok(git.run(['init', '-q', '-b', 'main'], dir));
+  await identity(dir);
+  fs.mkdirSync(path.join(dir, 'sub'));
+  for (const f of ['mod.txt', 'keep.txt', 'gone.txt', '*.txt']) fs.writeFileSync(path.join(dir, f), 'old\n');
+  await ok(git.stage(dir, ['.']));
+  await ok(git.commit(dir, 'first'));
+
+  fs.writeFileSync(path.join(dir, 'mod.txt'), 'new\n');
+  await ok(git.stage(dir, ['mod.txt']));
+  fs.writeFileSync(path.join(dir, 'mod.txt'), 'newer\n'); // staged and unstaged changes
+  fs.unlinkSync(path.join(dir, 'gone.txt'));
+  fs.writeFileSync(path.join(dir, 'keep.txt'), 'dirty\n');
+  fs.writeFileSync(path.join(dir, '*.txt'), 'dirty\n');
+  fs.writeFileSync(path.join(dir, 'sub', 'staged-new.txt'), 'x\n');
+  await ok(git.stage(dir, ['sub/staged-new.txt']));
+  fs.writeFileSync(path.join(dir, 'sub', 'staged-new.txt'), 'y\n');
+  fs.writeFileSync(path.join(dir, 'untracked.txt'), 'u\n');
+  fs.writeFileSync(path.join(dir, 'other-new.txt'), 'u\n');
+
+  await ok(git.discard(path.join(dir, 'sub'), ['mod.txt', 'gone.txt', 'sub/staged-new.txt', 'untracked.txt']));
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'mod.txt'), 'utf8'), 'old\n');
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'gone.txt'), 'utf8'), 'old\n');
+  assert.ok(!fs.existsSync(path.join(dir, 'sub', 'staged-new.txt')));
+  assert.ok(!fs.existsSync(path.join(dir, 'untracked.txt')));
+  assert.deepStrictEqual(counts(await ok(git.status(dir))), { '*.txt': ['.M', 1, 1], 'keep.txt': ['.M', 1, 1], 'other-new.txt': ['??', 1, 0] });
+
+  await ok(git.discard(dir, ['*.txt'])); // literal: does not match keep.txt
+  assert.deepStrictEqual(Object.keys(counts(await git.status(dir))), ['keep.txt', 'other-new.txt']);
+  for (const bad of [[], ['../x'], ['/etc/passwd'], [''], 'a']) assert.strictEqual((await git.discard(dir, bad)).ok, false, JSON.stringify(bad));
+});
+
+test('discard with no commits yet', async () => {
+  const dir = tmp();
+  await ok(git.run(['init', '-q', '-b', 'main'], dir));
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'a');
+  fs.writeFileSync(path.join(dir, 'b.txt'), 'b');
+  await ok(git.stage(dir, ['a.txt']));
+  await ok(git.discard(dir, ['a.txt']));
+  assert.ok(!fs.existsSync(path.join(dir, 'a.txt')));
+  assert.deepStrictEqual(Object.keys(counts(await git.status(dir))), ['b.txt']);
+});

@@ -21,7 +21,7 @@ app.whenReady().then(() => {
   // Each module owns its own ipc channels: register(getWindow).
   // A Finder-launched app gets a minimal PATH; git, gh and claude live in these.
   if (process.platform !== 'win32') process.env.PATH = [`${app.getPath('home')}/.local/bin`, '/opt/homebrew/bin', '/usr/local/bin', process.env.PATH].join(':');
-  for (const m of ['fs', 'git', 'pty', 'claude', 'github']) require(`./src/main/${m}.js`).register(getWindow);
+  for (const m of ['fs', 'git', 'pty', 'claude', 'github', 'search', 'shell']) require(`./src/main/${m}.js`).register(getWindow);
   createWindow();
   app.on('activate', () => BrowserWindow.getAllWindows().length || createWindow());
 });

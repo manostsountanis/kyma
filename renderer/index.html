@@ -13,21 +13,29 @@
   <link rel="stylesheet" href="terminal.css">
   <link rel="stylesheet" href="claude.css">
   <link rel="stylesheet" href="files.css">
+  <link rel="stylesheet" href="preview.css">
+  <link rel="stylesheet" href="search.css">
   <script src="resize.js"></script>
 </head>
 <body>
   <header id="toolbar">
     <div class="tb-group">
+      <div class="tb-anchor">
       <button id="open-folder" class="tb-btn tb-project" title="Open folder…" aria-label="Open folder">
         <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5c0-.6.4-1 1-1h3l1.5 1.5H13c.6 0 1 .4 1 1V12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/></svg>
         <span id="folder-name">No folder</span>
         <svg class="ic chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 6.5l3 3 3-3"/></svg>
       </button>
+      <div id="recent-pop" class="tb-pop" hidden></div>
+      </div>
+      <div class="tb-anchor">
       <button id="branch" class="tb-btn" hidden title="Branch: open Git" aria-label="Current branch, open Git">
         <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="3.5" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11" cy="6" r="1.5"/><path d="M5 5v6M11 7.5c0 2-2 2.5-6 3.5"/></svg>
         <span id="branch-name"></span>
         <span id="branch-sync" class="tb-sync"></span>
       </button>
+      <div id="branch-pop" class="tb-pop" hidden></div>
+      </div>
     </div>
     <div class="tb-group">
       <button id="tb-new-session" class="tb-btn tb-primary" title="Start a new Claude session in a terminal">
@@ -37,6 +45,14 @@
       <button id="tb-new-terminal" class="tb-btn" title="Open a shell terminal" aria-label="New terminal">
         <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5l3 3-3 3M8 11.5h5"/></svg>
         <span>Terminal</span>
+      </button>
+      <button id="tb-preview" class="tb-btn" title="Run the project locally and open it in the browser">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5l7 4.5-7 4.5z"/></svg>
+        <span>Preview</span>
+      </button>
+      <button id="tb-search" class="tb-btn" title="Go to file (Cmd+P) · Find in files (Cmd+Shift+F)" aria-label="Search">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/></svg>
+        <span>Search</span>
       </button>
       <div class="tb-anchor">
         <button id="gh-btn" class="tb-btn" aria-haspopup="true" aria-expanded="false">
@@ -66,7 +82,7 @@
 
   <aside id="sidebar">
     <section class="view" id="view-files" hidden></section>
-    <section class="view" id="view-git" hidden><div id="git-panel"></div><div id="deploy-panel" hidden></div><div id="repos-panel"></div></section>
+    <section class="view" id="view-git" hidden><div id="git-panel"></div><div id="preview-panel" hidden></div><div id="deploy-panel" hidden></div><div id="repos-panel"></div></section>
     <section class="view" id="view-claude"></section>
   </aside>
   <div id="split-side" class="splitter" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" tabindex="0"></div>
@@ -82,6 +98,8 @@
     </section>
     <div id="split-term" class="splitter" role="separator" aria-orientation="horizontal" aria-label="Resize terminal" tabindex="0"></div>
   </main>
+
+  <div id="search-overlay" hidden></div>
 
   <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
   <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>

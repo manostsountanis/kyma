@@ -1,0 +1,17 @@
+/* Go to file / Find in files palette. */
+#search-overlay { position: fixed; inset: 0; z-index: 100; display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh; background: rgb(0 0 0 / .45); }
+#search-overlay[hidden] { display: none; }
+.search-box { width: min(640px, 90vw); display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 16px 48px rgb(0 0 0 / .5); }
+.search-tabs { display: flex; gap: 4px; }
+.search-tabs button { background: none; border-color: transparent; color: var(--muted); }
+.search-tabs button[aria-selected="true"] { color: var(--text); background: var(--raised); border-color: var(--line); }
+.search-tabs kbd { font: 11px var(--font); opacity: .7; margin-left: 4px; }
+.search-input { font-size: 14px; padding: 7px 10px; }
+.search-status { margin: 0; font-size: 12px; }
+.search-list { max-height: 50vh; overflow: auto; }
+.search-list:empty { display: none; }
+.search-opt { display: flex; align-items: baseline; gap: 10px; padding: 4px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; overflow: hidden; }
+.search-opt:hover { background: var(--raised); }
+.search-opt[aria-selected="true"] { background: var(--raised); box-shadow: inset 2px 0 var(--accent); }
+.search-main { overflow: hidden; text-overflow: ellipsis; }
+.search-detail { flex: 1; min-width: 0; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }

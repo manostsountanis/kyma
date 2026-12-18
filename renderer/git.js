@@ -227,7 +227,23 @@ export function init(el) {
     toggle.title = isStaged ? 'Unstage' : 'Stage';
     toggle.addEventListener('click', () => act(() => window.api.git[isStaged ? 'unstage' : 'stage'](current.root, [f.path])));
     li.append(open, linesEl(f.added, f.deleted), badge, toggle);
+    li.append(discardBtn(f));
     return li;
+  }
+
+  // The main side discards staged and unstaged changes of the file together, so both lists offer it.
+  function discardBtn(f) {
+    const isNew = f.index === '?' || f.index === 'A';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'git-mini git-discard';
+    b.textContent = '↺';
+    b.title = b.ariaLabel = `Discard changes to ${f.path}`;
+    b.addEventListener('click', () => {
+      const what = isNew ? `Delete the new file “${f.path}”?` : `Discard all uncommitted changes to “${f.path}”?`;
+      if (window.confirm(`${what}\n\nThis cannot be undone.`)) act(() => window.api.git.discard(current.root, [f.path]), 'Discarded.');
+    });
+    return b;
   }
 
   function render() {
@@ -360,6 +376,7 @@ export function init(el) {
   // Edits from the terminal (Claude, scripts, git itself) arrive here without any window focus.
   window.api.git.onChanged(() => refresh(true));
   on('file:saved', () => refresh(true));
+  on('git:refresh', () => refresh(true)); // e.g. the toolbar switched branch; the watcher misses .git when the folder is a subfolder
   on('view', (v) => v === 'git' && refresh(true));
   render();
 }

@@ -11,7 +11,12 @@ A small Mac code workspace: files, a code editor, Git, a terminal and your saved
 - **Resizable panels.** Drag the edge of the sidebar or the line above the terminal; sizes are remembered.
 - **Git.** Clone a repository by URL, see the branch and changed files, stage, commit, pull and push.
 - **Choose where Push goes.** Pick the destination repository next to Push, or add any of your GitHub repositories as a new destination; each one pushes as the account it belongs to.
+- **Preview before deploy.** A Preview button runs the project on a local server (`npm run dev`/`start`/`serve`/`preview`, a plain static server for folders with an `index.html`, or a command you type once) and opens the localhost address in your browser, so you check changes before publishing.
 - **Deploy.** A Deploy button under Push runs the project's deploy command (`npm run deploy` when `package.json` has one, or a command you type once per project) in a terminal tab, after you confirm.
+- **Search.** Go to file with Cmd+P and find text in all files with Cmd+Shift+F. Respects `.gitignore`.
+- **Branches.** Click the branch name in the toolbar to switch branch or create a new one.
+- **Discard changes.** Each changed file has a button that throws its uncommitted changes away, after you confirm.
+- **Recent projects.** The project button lists the last folders you opened.
 - **GitHub.** Connect with a one-time device code. Your repositories, from every account you are logged in to, are listed in the Git view and clone with one click.
 - **Terminal.** Real shell tabs inside the window, started in the open folder.
 - **Claude sessions, by project.** Every saved session is listed under the project it belongs to. Resuming one opens that project and starts Claude in its folder, so a session never ends up in the wrong place.

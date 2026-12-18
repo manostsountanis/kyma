@@ -264,7 +264,17 @@ export function init(tabsEl, editorEl) {
     }
   }
 
+  // Open (or switch to) the file, then put the cursor on that line; runs after show() restored the old view.
+  async function reveal({ path, line }) {
+    await openFile(path);
+    if (current !== path) return; // could not open it
+    editor.revealLineInCenter(line);
+    editor.setPosition({ lineNumber: line, column: 1 });
+    editor.focus();
+  }
+
   on('file:open', openFile);
+  on('file:reveal', reveal);
   on('diff:open', openDiff);
   on('git:status', () => { reloadClean(); refreshDiffs(); });
   window.addEventListener('focus', reloadClean);

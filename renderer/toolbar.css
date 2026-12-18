@@ -30,3 +30,17 @@
 .tb-pop .tb-who { font-weight: 600; padding: 2px 4px 6px; border-bottom: 1px solid var(--line); }
 .tb-pop [role="menuitem"] { text-align: left; background: none; border-color: transparent; }
 .tb-pop [role="menuitem"]:hover, .tb-pop [role="menuitem"]:focus-visible { background: var(--panel); }
+#branch-pop, #recent-pop { left: 0; right: auto; }
+.tb-pop .tb-item { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; background: none; border-color: transparent; min-width: 0; }
+.tb-pop .tb-item:hover, .tb-pop .tb-item:focus-visible { background: var(--panel); }
+.tb-list { display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; }
+.tb-check { width: 12px; flex: none; color: var(--accent); }
+.tb-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-tag { margin-left: auto; flex: none; color: var(--muted); font-size: 11px; }
+.tb-recent { flex-direction: column; align-items: flex-start; gap: 0; }
+.tb-recent .tb-name { max-width: 100%; }
+.tb-path { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
+.tb-new { display: flex; gap: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.tb-new input { flex: 1; min-width: 0; }
+.tb-pop .tb-msg { color: var(--bad); white-space: pre-wrap; word-break: break-word; font-size: 12px; }
+.tb-pop .tb-msg:empty { display: none; }

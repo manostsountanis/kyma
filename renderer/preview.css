@@ -1,0 +1,8 @@
+#preview-panel { margin: 12px 0; padding-top: 12px; border-top: 1px solid var(--line); }
+#preview-panel[hidden], #preview-url-row[hidden] { display: none; }
+#preview-panel label { display: block; margin-bottom: 4px; color: var(--muted); }
+#preview-run:disabled { opacity: .45; cursor: default; }
+#preview-url-row { margin-top: 6px; align-items: center; }
+#preview-url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); color: var(--accent); }
+#preview-note { margin: 6px 0 0; font-size: 12px; }
+#tb-preview:disabled { opacity: .45; cursor: default; }

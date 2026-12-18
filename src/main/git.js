@@ -221,8 +221,64 @@ async function diff(cwd, rel) {
   return { ok: true, original: head.buf.toString('utf8'), modified, error: null };
 }
 
+async function branches(cwd) {
+  const r = await run(['for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes'], cwd);
+  if (!r.ok) return { ok: false, current: null, branches: [], error: r.error };
+  const local = [], remote = new Set();
+  for (const ref of r.out.split('\n')) {
+    if (ref.startsWith('refs/heads/')) local.push(ref.slice(11));
+    // shortcut: assumes remote names without '/', which is what `git remote add` users nearly always pick
+    else if (ref.startsWith('refs/remotes/')) remote.add(ref.split('/').slice(3).join('/'));
+  }
+  remote.delete('HEAD');
+  for (const n of local) remote.delete(n);
+  const { branch } = await tracking(cwd);
+  return { ok: true, current: branch, branches: [...local.map((name) => ({ name, remote: false })), ...[...remote].map((name) => ({ name, remote: true }))], error: null };
+}
+
+const badName = (name) => typeof name !== 'string' || !name.trim() || name.startsWith('-');
+
+// `git switch` creates the tracking branch for a remote-only name and refuses to overwrite local changes.
+const checkout = (cwd, name) => (badName(name) ? Promise.resolve({ ok: false, out: '', error: 'Invalid branch name.' }) : run(['switch', name], cwd));
+const createBranch = (cwd, name) => (badName(name) ? Promise.resolve({ ok: false, out: '', error: 'Invalid branch name.' }) : run(['switch', '-c', name.trim()], cwd));
+
+// Tracked files go back to HEAD; files HEAD does not have are unstaged and deleted. Only the given paths are touched.
+async function discard(cwd, paths) {
+  const fail = (error) => ({ ok: false, out: '', error });
+  if (!Array.isArray(paths) || !paths.length || paths.some((p) => typeof p !== 'string' || !p || path.isAbsolute(p))) return fail('No files given.');
+  const top = await run(['rev-parse', '--show-toplevel'], cwd);
+  if (!top.ok) return top;
+  const root = top.out;
+  if (paths.some((p) => !path.resolve(root, p).startsWith(root + path.sep))) return fail('Path is outside the repository.');
+  // --literal-pathspecs: a file named `*.js` must not match every .js file.
+  const lit = (args, files) => run(['--literal-pathspecs', ...args, '--', ...files], root);
+  const inHead = await lit(['ls-tree', '-r', '--name-only', '-z', 'HEAD'], paths); // fails when there are no commits: then nothing is tracked
+  const tracked = new Set(inHead.ok ? inHead.out.split('\0').filter(Boolean) : []);
+  const old = paths.filter((p) => tracked.has(p)), fresh = paths.filter((p) => !tracked.has(p));
+  const outs = [];
+  if (old.length) {
+    const r = await lit(['restore', '--source=HEAD', '--staged', '--worktree'], old);
+    if (!r.ok) return r;
+    outs.push(r.out);
+  }
+  if (fresh.length) {
+    const r = await lit(['rm', '--cached', '-f', '-q', '--ignore-unmatch'], fresh);
+    if (!r.ok) return r;
+    try {
+      await Promise.all(fresh.map((p) => fs.promises.rm(path.join(root, p), { force: true })));
+    } catch (e) {
+      return fail(e.message);
+    }
+  }
+  return { ok: true, out: outs.filter(Boolean).join('\n'), error: null };
+}
+
 const api = {
   clone,
+  branches,
+  checkout,
+  createBranch,
+  discard,
   status,
   stage: (cwd, paths) => inRoot(cwd, ['add', '-A'], paths),
   unstage: (cwd, paths) => inRoot(cwd, ['reset', '-q'], paths),

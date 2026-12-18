@@ -1,4 +1,14 @@
-import { state, on } from './bus.js';
+import { state, on, emit } from './bus.js';
+
+const ANSI = /\x1b\[[0-?]*[ -\/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][0-9A-Za-z]/g;
+// The lookahead needs a character after the URL, so a URL cut at a chunk boundary is not taken half-read.
+const LOCAL_URL = /https?:\/\/(localhost|127\.0\.0\.1|\[::1?\]|0\.0\.0\.0):\d{1,5}(?:\/[^\s'"<>)\]]*)?(?=[\s'"<>)\]])/;
+
+// First local URL in text (escape codes removed); 0.0.0.0 and [::] are bind-all addresses, not browsable.
+export function findLocalUrl(text) {
+  const m = text.replace(ANSI, '').match(LOCAL_URL);
+  return m && m[0].replace(/\/\/(0\.0\.0\.0|\[::\])/, '//localhost');
+}
 
 const theme = {
   background: '#14161b', foreground: '#d9dde6', cursor: '#e8a33d', cursorAccent: '#14161b',
@@ -15,7 +25,16 @@ export function init(tabsEl, termEl) {
   let started = false;
   const opening = new Set(); // resume keys whose pty is still being created (double clicks)
 
-  window.api.pty.onData((id, data) => terms.get(id)?.term.write(data));
+  window.api.pty.onData((id, data) => {
+    const t = terms.get(id);
+    if (!t) return;
+    t.term.write(data);
+    if (t.url) return;
+    // Keep a short tail: a URL (or an escape code inside it) can be split across chunks.
+    t.buf = (t.buf + data).slice(-1024);
+    const url = findLocalUrl(t.buf);
+    if (url) { t.url = url; t.buf = ''; emit('terminal:url', { title: t.title, url }); }
+  });
   window.api.pty.onExit((id) => close(id));
 
   const plus = document.createElement('button');
@@ -104,7 +123,7 @@ export function init(tabsEl, termEl) {
     tab.onclick = () => select(id);
     tabsEl.insertBefore(tab, plus);
 
-    const t = { term, fit, tab, pane, key };
+    const t = { term, fit, tab, pane, key, title: label.textContent, buf: '', url: null };
     terms.set(id, t);
     opening.delete(key);
     term.onData((d) => window.api.pty.write(id, d));
