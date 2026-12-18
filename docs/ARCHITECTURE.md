@@ -100,6 +100,5 @@ Sessions run over SSH or later moved to another folder are stored elsewhere and 
 
 ## Not done yet
 
-- A Content Security Policy for `index.html`.
 - Signing with an Apple Developer ID and notarisation. The `.app` is ad-hoc signed; see [PACKAGING.md](PACKAGING.md).
 - Deleted files have no row in the file tree; they show only in the Git panel.

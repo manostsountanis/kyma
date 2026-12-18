@@ -63,6 +63,12 @@ npm run dist
 
 The result is `dist/Kyma-darwin-arm64/Kyma.app`. Details in [docs/PACKAGING.md](docs/PACKAGING.md).
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security problems: [SECURITY.md](SECURITY.md).
+
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE). The software Kyma is built on is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Kyma is an independent project. It works with Claude Code, Git and the GitHub CLI, which you install separately, and it is not affiliated with or endorsed by Anthropic or GitHub.
