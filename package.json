@@ -8,7 +8,7 @@
   "scripts": {
     "start": "electron .",
     "postinstall": "node build/postinstall.js",
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.js\"",
     "icon": "electron build/icon.js",
     "dist": "node build/dist.mjs"
   },
