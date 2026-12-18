@@ -26,6 +26,18 @@ function run(args, cwd) {
   });
 }
 
+// Fast-forward when possible. When both sides have new commits, replay the local ones on top of the
+// remote ones; if they touch the same lines, undo that and say so instead of leaving a half-done rebase.
+async function pull(cwd) {
+  const r = await run(['pull', '--ff-only'], cwd);
+  if (r.ok || !/fast-forward|diverg/i.test(r.error)) return r;
+  const rb = await run(['pull', '--rebase'], cwd);
+  if (rb.ok) return rb;
+  if (!/conflict/i.test(rb.error)) return rb; // e.g. uncommitted changes: git refused before starting
+  await run(['rebase', '--abort'], cwd);
+  return { ok: false, out: rb.out, error: 'Pull stopped: your commits and the new commits on the remote change the same lines. Nothing was changed. Ask Claude in the terminal to merge them, or resolve it with git.' };
+}
+
 function validCloneUrl(url) {
   if (typeof url !== 'string' || !url || url.startsWith('-') || /\s/.test(url)) return false;
   return /^https:\/\/[^/]+\/./.test(url) || /^ssh:\/\/[^/]+\/./.test(url) || /^[\w.-]+@[\w.-]+:[^/-]/.test(url) || (path.isAbsolute(url) && url.length > 1);
@@ -285,7 +297,7 @@ const api = {
   commit,
   push,
   remotes,
-  pull: (cwd) => run(['pull', '--ff-only'], cwd),
+  pull,
   diff,
 };
 

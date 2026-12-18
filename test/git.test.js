@@ -313,3 +313,30 @@ test('discard with no commits yet', async () => {
   assert.ok(!fs.existsSync(path.join(dir, 'a.txt')));
   assert.deepStrictEqual(Object.keys(counts(await git.status(dir))), ['b.txt']);
 });
+
+test('pull: diverged branches are rebased; a conflict changes nothing', async () => {
+  const bare = tmp();
+  await ok(git.run(['init', '-q', '--bare', '-b', 'main'], bare));
+  const mk = async () => { const c = await ok(git.clone(bare, tmp())); await identity(c.path); return c.path; };
+  const a = await mk();
+  const commit = async (dir, file, text, m) => { fs.writeFileSync(path.join(dir, file), text); await ok(git.run(['add', '-A'], dir)); await ok(git.commit(dir, m)); };
+  await commit(a, 'f.txt', 'base\n', 'base');
+  await ok(git.push(a));
+  const b = await mk();
+  await commit(a, 'a.txt', 'a\n', 'from a');
+  await ok(git.push(a));
+  await commit(b, 'b.txt', 'b\n', 'from b');
+  await ok(git.pull(b)); // different files: rebased
+  assert.match((await ok(git.run(['log', '--format=%s'], b))).out, /^from b\nfrom a\nbase$/);
+  await ok(git.push(b));
+
+  await commit(b, 'f.txt', 'b side\n', 'b edits f');
+  await ok(git.push(b));
+  await commit(a, 'f.txt', 'a side\n', 'a edits f');
+  const head = (await ok(git.run(['rev-parse', 'HEAD'], a))).out;
+  const r = await git.pull(a);
+  assert.strictEqual(r.ok, false);
+  assert.match(r.error, /same lines/);
+  assert.strictEqual((await ok(git.run(['rev-parse', 'HEAD'], a))).out, head);
+  assert.strictEqual((await ok(git.status(a))).files.length, 0); // not left mid-rebase
+});
