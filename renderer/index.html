@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kyma</title>
+  <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="toolbar.css">
+  <link rel="stylesheet" href="git.css">
+  <link rel="stylesheet" href="repos.css">
+  <link rel="stylesheet" href="terminal.css">
+  <link rel="stylesheet" href="claude.css">
+  <link rel="stylesheet" href="files.css">
+  <script src="resize.js"></script>
+</head>
+<body>
+  <header id="toolbar">
+    <div class="tb-group">
+      <button id="open-folder" class="tb-btn tb-project" title="Open folder…" aria-label="Open folder">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5c0-.6.4-1 1-1h3l1.5 1.5H13c.6 0 1 .4 1 1V12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/></svg>
+        <span id="folder-name">No folder</span>
+        <svg class="ic chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 6.5l3 3 3-3"/></svg>
+      </button>
+      <button id="branch" class="tb-btn" hidden title="Branch: open Git" aria-label="Current branch, open Git">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="3.5" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11" cy="6" r="1.5"/><path d="M5 5v6M11 7.5c0 2-2 2.5-6 3.5"/></svg>
+        <span id="branch-name"></span>
+        <span id="branch-sync" class="tb-sync"></span>
+      </button>
+    </div>
+    <div class="tb-group">
+      <button id="tb-new-session" class="tb-btn tb-primary" title="Start a new Claude session in a terminal">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg>
+        <span>New Session</span>
+      </button>
+      <button id="tb-new-terminal" class="tb-btn" title="Open a shell terminal" aria-label="New terminal">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5l3 3-3 3M8 11.5h5"/></svg>
+        <span>Terminal</span>
+      </button>
+      <div class="tb-anchor">
+        <button id="gh-btn" class="tb-btn" aria-haspopup="true" aria-expanded="false">
+          <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.4 2.6-3.7 5-3.7s4.4 1.3 5 3.7"/></svg>
+          <span id="gh-label">GitHub…</span>
+          <span id="gh-dot" class="tb-dot" hidden></span>
+        </button>
+        <div id="gh-pop" class="tb-pop" hidden></div>
+      </div>
+    </div>
+  </header>
+
+  <nav id="rail" aria-label="Views">
+    <button data-view="claude" title="Sessions" aria-label="Sessions">
+      <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5c0-1.1.9-2 2-2h9c1.1 0 2 .9 2 2v6c0 1.1-.9 2-2 2H9l-3.5 3v-3h0c-1.1 0-2-.9-2-2z"/><path d="M7 8.5h6M7 11h3.5"/></svg>
+    </button>
+    <button data-view="files" title="Files" aria-label="Files">
+      <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15.5 6.5v10c0 .6-.4 1-1 1h-9.5c-.6 0-1-.4-1-1v-13c0-.6.4-1 1-1z"/><path d="M11.5 2.5v4h4M7 10.5h6M7 13.5h4"/></svg>
+    </button>
+    <button data-view="git" title="Git" aria-label="Git">
+      <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="4.5" r="2"/><circle cx="6" cy="15.5" r="2"/><circle cx="14" cy="7.5" r="2"/><path d="M6 6.5v7M14 9.5c0 2.5-3 3.2-8 4"/></svg>
+    </button>
+    <button id="toggle-terminal" class="rail-bottom" title="Hide terminal" aria-label="Hide terminal" aria-pressed="true">
+      <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="2"/><path d="M3 11.5h14M6 13.5l1.5 1-1.5 1"/></svg>
+    </button>
+  </nav>
+
+  <aside id="sidebar">
+    <section class="view" id="view-files" hidden></section>
+    <section class="view" id="view-git" hidden><div id="git-panel"></div><div id="deploy-panel" hidden></div><div id="repos-panel"></div></section>
+    <section class="view" id="view-claude"></section>
+  </aside>
+  <div id="split-side" class="splitter" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" tabindex="0"></div>
+
+  <main id="workspace">
+    <section class="pane" id="editor-pane">
+      <div id="editor-tabs" class="tabs" role="tablist"></div>
+      <div id="editor"></div>
+    </section>
+    <section class="pane" id="terminal-pane">
+      <div id="terminal-tabs" class="tabs" role="tablist"></div>
+      <div id="terminal"></div>
+    </section>
+    <div id="split-term" class="splitter" role="separator" aria-orientation="horizontal" aria-label="Resize terminal" tabindex="0"></div>
+  </main>
+
+  <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="../node_modules/monaco-editor/min/vs/loader.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

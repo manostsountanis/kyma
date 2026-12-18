@@ -1,0 +1,32 @@
+#toolbar {
+  grid-area: tool;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 4px 0 84px; /* room for the macOS traffic lights */
+  -webkit-app-region: drag;
+}
+#toolbar button, .tb-pop { -webkit-app-region: no-drag; }
+#toolbar [hidden] { display: none; } /* .tb-btn / .tb-pop set display, which would beat the UA [hidden] rule */
+.tb-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tb-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; background: none; border-color: transparent; color: var(--text); white-space: nowrap; }
+.tb-btn:hover { background: var(--panel); border-color: var(--line); }
+.tb-btn .ic { color: var(--muted); }
+.tb-project { font-weight: 600; max-width: 280px; }
+.tb-project #folder-name { overflow: hidden; text-overflow: ellipsis; }
+.tb-project .chev { width: 12px; height: 12px; }
+.tb-sync { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tb-primary { background: var(--accent); color: #14161b; font-weight: 600; }
+.tb-primary .ic { color: #14161b; }
+.tb-primary:hover { background: #f2bc66; border-color: transparent; }
+.tb-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+
+.tb-anchor { position: relative; }
+.tb-pop {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 50;
+  width: 280px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+  background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 10px 30px #0008;
+}
+.tb-pop p { margin: 0; color: var(--text); line-height: 1.45; }
+.tb-pop .tb-who { font-weight: 600; padding: 2px 4px 6px; border-bottom: 1px solid var(--line); }
+.tb-pop [role="menuitem"] { text-align: left; background: none; border-color: transparent; }
+.tb-pop [role="menuitem"]:hover, .tb-pop [role="menuitem"]:focus-visible { background: var(--panel); }

@@ -1,0 +1,25 @@
+{
+  "name": "kyma",
+  "productName": "Kyma",
+  "version": "0.1.0",
+  "description": "A small Mac code workspace: files, editor, git, terminal and Claude Code sessions in one window.",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "postinstall": "node build/postinstall.js",
+    "test": "node --test test/",
+    "icon": "electron build/icon.js",
+    "dist": "node build/dist.mjs"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "electron": "^45.8.2",
+    "monaco-editor": "^0.58.0",
+    "node-pty": "^1.1.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1"
+  }
+}

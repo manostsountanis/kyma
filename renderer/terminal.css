@@ -1,0 +1,5 @@
+.term-pane { position: absolute; inset: 4px 0 0 8px; }
+.term-pane[hidden] { display: none; }
+.term-pane .xterm { height: 100%; }
+.tab.term-new { color: var(--muted); padding: 0 10px; font-size: 15px; }
+.tab.term-new:hover { color: var(--accent); }

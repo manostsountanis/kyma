@@ -1,0 +1,29 @@
+/* GitHub repositories list (under the Git panel) */
+.repos { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.repos [hidden] { display: none !important; }
+.repos-head { display: flex; align-items: center; gap: 6px; }
+.repos-head h2 { margin: 0; flex: 1; }
+.repos-refresh { padding: 0 7px; line-height: 18px; }
+.repos-note, .repos-msg, .repos-more { margin: 6px 0 0; font-size: 12px; white-space: pre-line; word-break: break-word; }
+.repos-msg:empty { display: none; }
+.repos-tools { display: grid; gap: 6px; margin-top: 8px; }
+.repos-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.repos-chip { padding: 0 8px; line-height: 20px; font-size: 12px; border-radius: 10px; color: var(--muted); }
+.repos-chip[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
+.repos-dir { display: flex; align-items: center; gap: 6px; font-size: 12px; min-width: 0; }
+.repos-dir-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 11px; }
+.repos-dir button { padding: 0 7px; line-height: 18px; font-size: 12px; }
+.repos-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.repo { display: grid; gap: 1px; width: 100%; text-align: left; background: none; border-color: transparent; padding: 4px 6px; }
+.repo:hover:not(:disabled) { background: var(--raised); border-color: transparent; }
+.repo:disabled { cursor: default; opacity: .55; }
+.repo.busy { opacity: 1; background: var(--raised); }
+.repo.busy .repo-time { color: var(--accent); }
+.repo-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.repo-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.repo-owner { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
+.repo-lock { display: inline-flex; color: var(--muted); }
+.repo-lock .ic { width: 12px; height: 12px; }
+.repo-time { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.repo-acct { font-size: 10px; padding: 0 5px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

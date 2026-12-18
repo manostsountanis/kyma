@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#242833"/>
+      <stop offset="1" stop-color="#14161b"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- macOS grid: 824px tile, 100px margin, ~185px corners -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)"/>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="url(#rim)" stroke-width="3"/>
+  <!-- wave mark: a bold swell and a fainter echo, horizontal tangents at every crest and trough -->
+  <g fill="none" stroke="#e8a33d" stroke-linecap="round">
+    <path d="M232 532 C 325 532, 326 364, 419 364 S 512 532, 605 532 S 699 364, 792 364" stroke-width="84"/>
+    <path d="M232 532 C 325 532, 326 364, 419 364 S 512 532, 605 532 S 699 364, 792 364" transform="translate(0 150)" stroke-width="40" stroke-opacity="0.42"/>
+  </g>
+</svg>

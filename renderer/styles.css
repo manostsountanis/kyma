@@ -1,0 +1,95 @@
+/* Shell layout and shared tokens. Panels add their own rules in renderer/<panel>.css. */
+:root {
+  --bg: #14161b;
+  --panel: #1b1e25;
+  --raised: #242833;
+  --line: #2e3340;
+  --text: #d9dde6;
+  --muted: #8a92a3;
+  --accent: #e8a33d;
+  --ok: #6fbf8b;
+  --bad: #e0706b;
+  --window: #0d0f13; /* behind the floating panels */
+  --gap: 6px;
+  --radius: 10px;
+  --font: -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid;
+  grid-template: "tool tool tool" 44px "rail side work" 1fr / 46px var(--sidebar-w, 280px) 1fr;
+  column-gap: var(--gap);
+  padding: 0 var(--gap) var(--gap) 0;
+  background: var(--window);
+  color: var(--text);
+  font: 13px/1.4 var(--font);
+  overflow: hidden;
+}
+button, input, textarea { font: inherit; color: inherit; }
+button {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input, textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; width: 100%; }
+.ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+#rail { grid-area: rail; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px 0 0 var(--gap); }
+#rail button { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; background: none; border-color: transparent; color: var(--muted); border-radius: 9px; }
+#rail button .ic { width: 20px; height: 20px; }
+#rail button:hover { color: var(--text); background: var(--panel); }
+#rail button.active { color: var(--accent); background: var(--panel); }
+#rail .rail-bottom { margin-top: auto; }
+#rail .rail-bottom[aria-pressed="true"] { color: var(--text); }
+
+#sidebar { grid-area: side; background: var(--panel); border-radius: var(--radius); overflow: auto; min-width: 0; }
+.view { padding: 10px; }
+.view h2 { margin: 0 0 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+#workspace { grid-area: work; display: grid; grid-template-rows: 1fr var(--terminal-h, 280px); row-gap: var(--gap); min-width: 0; min-height: 0; }
+body.terminal-hidden #workspace { grid-template-rows: 1fr; }
+body.terminal-hidden #terminal-pane, body.terminal-hidden #split-term { display: none; }
+#editor-pane { grid-area: 1 / 1; }
+#terminal-pane { grid-area: 2 / 1; } /* explicit, so the splitter sharing this cell does not push it to another cell */
+.pane { display: grid; grid-template-rows: 34px 1fr; min-width: 0; min-height: 0; background: var(--bg); border-radius: var(--radius); overflow: hidden; }
+#editor, #terminal { min-width: 0; min-height: 0; overflow: hidden; position: relative; }
+#terminal { padding: 4px 0 0 8px; }
+
+.tabs { display: flex; align-items: stretch; background: var(--panel); border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab { display: flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: none; color: var(--muted); white-space: nowrap; }
+.tab.active { color: var(--text); background: var(--bg); box-shadow: inset 0 -2px 0 var(--accent); }
+.tab .close { opacity: .7; }
+.tab .close:hover { opacity: 1; color: var(--bad); }
+.muted { color: var(--muted); }
+.error { color: var(--bad); }
+
+/* Splitters sit in the gap between panels, with a hit area a little wider than the gap. */
+.splitter { z-index: 5; background: none; touch-action: none; position: relative; }
+.splitter::after { content: ""; position: absolute; border-radius: 1px; background: transparent; transition: background .12s; }
+.splitter:hover::after, .splitter:focus-visible::after, .splitter.dragging::after { background: var(--accent); }
+.splitter:focus-visible { outline: none; }
+.splitter:focus-visible::after { box-shadow: 0 0 0 2px #e8a33d55; }
+#split-side { grid-area: side; justify-self: end; width: 10px; margin-right: -8px; cursor: col-resize; }
+#split-side::after { inset: 0 4px; }
+#split-term { grid-area: 2 / 1; align-self: start; height: 10px; margin-top: -8px; cursor: row-resize; }
+#split-term::after { inset: 4px 0; }
+body.resizing { user-select: none; }
+body.resizing-x { cursor: col-resize; }
+body.resizing-y { cursor: row-resize; }
+body.resizing #sidebar, body.resizing .pane { pointer-events: none; } /* Monaco and xterm would swallow the drag */
+
+/* Deploy section in the Git view */
+#deploy-panel { margin: 12px 0; padding-top: 12px; border-top: 1px solid var(--line); }
+#deploy-panel[hidden] { display: none; }
+#deploy-panel label { display: block; margin-bottom: 4px; color: var(--muted); }
+.deploy-row { display: flex; gap: 6px; }
+.deploy-row input { font-family: var(--mono); min-width: 0; }
+#deploy-run { background: var(--accent); border-color: var(--accent); color: #14161b; font-weight: 600; }
+#deploy-run:disabled { opacity: .45; cursor: default; }
+#deploy-note { margin: 6px 0 0; font-size: 12px; }

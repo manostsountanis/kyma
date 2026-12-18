@@ -1,0 +1,67 @@
+/* Explorer */
+#view-files { padding: 10px 0; }
+.files-head { display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
+.files-head h2 { margin: 0; }
+.files-refresh { padding: 0 6px; background: none; border-color: transparent; color: var(--muted); }
+.files-tree { margin-top: 6px; container-type: inline-size; }
+.files-empty { padding: 0 10px; }
+.files-item { display: flex; align-items: center; gap: 4px; padding: 2px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.files-item:hover { background: var(--raised); }
+.files-item:focus-visible { outline-offset: -2px; }
+.files-item .twisty { width: 10px; flex: none; color: var(--muted); font-size: 10px; }
+.files-item .name { overflow: hidden; text-overflow: ellipsis; }
+
+/* Git decorations: the letter carries the meaning, the colour only helps. */
+.files-item { --git: var(--accent); }
+.files-item[data-git="A"] { --git: var(--ok); }
+.files-item[data-git="U"] { --git: color-mix(in srgb, var(--ok) 55%, var(--text)); }
+.files-item[data-git="D"], .files-item[data-git="!"] { --git: var(--bad); }
+.files-item[data-git="R"] { --git: color-mix(in srgb, var(--accent) 50%, var(--ok)); }
+.files-item:not([data-git=""]) .name { color: var(--git); }
+.files-lines { margin-left: auto; flex: none; font: 11px/16px var(--mono); }
+.files-lines + .files-badge { margin-left: 2px; }
+@container (max-width: 230px) { .files-lines { display: none; } .files-lines + .files-badge { margin-left: auto; } }
+.files-badge { margin-left: auto; flex: none; min-width: 16px; padding: 0 3px; border: 0; border-radius: 3px; background: none; color: var(--git); font: 600 11px/16px var(--mono); cursor: pointer; }
+.files-badge:hover, .files-badge:focus-visible { background: color-mix(in srgb, var(--git) 20%, transparent); }
+.files-dot { margin-left: auto; flex: none; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 60%, var(--muted)); }
+
+/* Line counts, shared with the Git panel: the + and − characters carry the meaning, colour only helps. */
+.lines { flex: none; font-family: var(--mono); font-size: 11px; white-space: nowrap; }
+.lines .add, .files-lines .add { color: var(--ok); }
+.lines .del, .files-lines .del { color: var(--bad); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Changes block above the tree */
+.changes { margin: 6px 0 4px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.changes[hidden], .changes-list[hidden] { display: none; }
+.changes-head { display: flex; align-items: center; gap: 4px; padding: 0 6px 0 2px; }
+.changes-toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; padding: 2px 6px; background: none; border-color: transparent; text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.changes-toggle .twisty { width: 10px; font-size: 10px; }
+.changes-count { display: flex; gap: 6px; color: var(--accent); letter-spacing: 0; text-transform: none; }
+.changes-follow { flex: none; padding: 0 7px; font-size: 11px; line-height: 18px; color: var(--muted); }
+.changes-follow[aria-pressed="true"] { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.changes-follow[aria-pressed="true"]::before { content: "✓ "; }
+.changes-list { list-style: none; margin: 2px 0 0; padding: 0; max-height: 40vh; overflow-y: auto; }
+.changes-row { --git: var(--accent); width: 100%; display: flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border: 0; border-radius: 0; background: none; text-align: left; font-size: 13px; }
+.changes-row:hover { background: var(--raised); }
+.changes-row:focus-visible { outline-offset: -2px; }
+.changes-row[data-git="A"] { --git: var(--ok); }
+.changes-row[data-git="U"] { --git: color-mix(in srgb, var(--ok) 55%, var(--text)); }
+.changes-row[data-git="D"], .changes-row[data-git="!"] { --git: var(--bad); }
+.changes-row[data-git="D"] .name { text-decoration: line-through; }
+.changes-row[data-git="R"] { --git: color-mix(in srgb, var(--accent) 50%, var(--ok)); }
+.changes-badge { flex: none; width: 14px; text-align: center; color: var(--git); font: 600 11px/16px var(--mono); }
+.changes-row .name { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--git); }
+.changes-row .dir { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
+.changes-row .lines { margin-left: auto; }
+
+/* Editor */
+.editor-host, .diff-host { position: absolute; inset: 0; }
+.editor-msg { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; background: var(--bg); }
+.editor-msg[hidden] { display: none; }
+#editor-tabs .tab { cursor: pointer; }
+#editor-tabs .tab .close { background: none; border: 0; padding: 0 2px; line-height: 1; }
+#editor-tabs .tab .dot { display: none; color: var(--accent); font-size: 10px; }
+#editor-tabs .tab.dirty .dot { display: inline; }
+#editor-tabs .tab .upd { display: none; color: var(--ok); font-size: 10px; }
+#editor-tabs .tab.updated .upd { display: inline; }
