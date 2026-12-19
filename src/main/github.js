@@ -156,7 +156,7 @@ async function clone(nwo, account, parentDir) {
 
   // An empty helper first clears helpers from system/global config (e.g. a keychain entry for the other account).
   const key = `credential.https://${HOST}.helper`;
-  const r = await run('git', ['clone', '--config', `${key}=`, '--config', `${key}=${credentialHelper(account)}`, '--', `https://${HOST}/${nwo}.git`, target], { env, timeout: 10 * 60 * 1000 });
+  const r = await run('git', ['clone', '--config', `${key}=`, '--config', `${key}=${credentialHelper(account)}`, '--', `https://${HOST}/${nwo}.git`, target], { env, timeout: 0 });
   const out = `${r.stdout}${r.stderr}`.replace(TOKEN, '***').trim();
   if (r.err) return { ok: false, out, path: null, existed: false, error: scrub(r.stderr.replace(/^Cloning into.*\n/, '') || r.err.message) };
   return { ok: true, out, path: target, existed: false, error: null };

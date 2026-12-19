@@ -14,12 +14,13 @@ const ENV = {
   PATH: process.platform === 'win32' ? process.env.PATH : [process.env.PATH, '/opt/homebrew/bin', '/usr/local/bin'].filter(Boolean).join(':'),
 };
 
-function run(args, cwd) {
+// timeout 0 = none: a push, pull or clone of a big repository legitimately takes longer than any fixed limit.
+function run(args, cwd, timeout = 5 * 60 * 1000) {
   return new Promise((resolve) => {
-    execFile('git', args, { cwd, env: ENV, maxBuffer: 32 * 1024 * 1024, timeout: 5 * 60 * 1000 }, (err, stdout, stderr) => {
+    execFile('git', args, { cwd, env: ENV, maxBuffer: 32 * 1024 * 1024, timeout }, (err, stdout, stderr) => {
       const out = `${stdout}${stderr}`.trim();
       if (!err) return resolve({ ok: true, out, error: null });
-      let error = out || err.message;
+      let error = err.killed ? `Stopped: git ${args[0]} took longer than ${timeout / 60000} minutes.` : out || err.message;
       if (/terminal prompts disabled|could not read (Username|Password)|Authentication failed|Permission denied \(publickey/i.test(error)) error += `\n${AUTH_HINT}`;
       resolve({ ok: false, out, error });
     });
@@ -29,9 +30,9 @@ function run(args, cwd) {
 // Fast-forward when possible. When both sides have new commits, replay the local ones on top of the
 // remote ones; if they touch the same lines, undo that and say so instead of leaving a half-done rebase.
 async function pull(cwd) {
-  const r = await run(['pull', '--ff-only'], cwd);
+  const r = await run(['pull', '--ff-only'], cwd, 0);
   if (r.ok || !/fast-forward|diverg/i.test(r.error)) return r;
-  const rb = await run(['pull', '--rebase'], cwd);
+  const rb = await run(['pull', '--rebase'], cwd, 0);
   if (rb.ok) return rb;
   if (!/conflict/i.test(rb.error)) return rb; // e.g. uncommitted changes: git refused before starting
   await run(['rebase', '--abort'], cwd);
@@ -143,7 +144,7 @@ async function clone(url, parentDir) {
   if (typeof parentDir !== 'string' || !path.isAbsolute(parentDir)) return { ok: false, out: '', error: 'Choose a folder to clone into.' };
   const target = path.join(parentDir, name);
   if (fs.existsSync(target)) return { ok: false, out: '', error: `${target} already exists.` };
-  const r = await run(['clone', '--', url, target], parentDir);
+  const r = await run(['clone', '--', url, target], parentDir, 0);
   return { ...r, path: r.ok ? target : null };
 }
 
@@ -190,8 +191,8 @@ async function push(cwd, remote) {
   const target = remote ?? tracked ?? 'origin';
   if (!list.remotes.some((x) => x.name === target)) return fail(`This repository has no remote named ${target}.`);
   // -u only when nothing is tracked yet: pushing to a second repository must not change where Pull comes from.
-  if (target === tracked) return run(['push', target], cwd);
-  return run(['push', ...(tracked ? [] : ['-u']), target, branch], cwd);
+  if (target === tracked) return run(['push', target], cwd, 0);
+  return run(['push', ...(tracked ? [] : ['-u']), target, branch], cwd, 0);
 }
 
 function commit(cwd, message) {
