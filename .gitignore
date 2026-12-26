@@ -4,3 +4,4 @@ dist/
 build/icon.iconset/
 target/
 web/
+.claude/worktrees/

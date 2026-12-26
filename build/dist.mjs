@@ -45,8 +45,9 @@ const [out] = await packager({
   // Our allowlist below decides node_modules; packager's own prune would keep electron's deps.
   prune: false,
   ignore: (file) => notNeeded(file) || [
-    /^\/(dist|test|docs|build)(\/|$)/,
-    /^\/\.(git|gitignore|DS_Store)/,
+    /^\/(dist|test|docs|build|target|web|crates|src-tauri)(\/|$)/,
+    /^\/Cargo\.(toml|lock)$/,
+    /^\/\.(git|gitignore|DS_Store|claude)/,
     /^\/package-lock\.json$/,
     /^\/node_modules\/node-pty\/prebuilds\/(?!darwin-arm64)/,
   ].some((re) => re.test(file)),
