@@ -35,7 +35,7 @@ GitHub builds the app on every push:
 1. Open the repository on GitHub and press **Actions**.
 2. Choose the **Windows** workflow on the left, then the newest run with a green mark.
 3. Under **Artifacts**, download **Kyma-installer**. It is a zip with `Kyma_0.1.0_x64-setup.exe` inside. You must be signed in to GitHub to download it.
-4. Run the setup file. It installs for your user only and needs no administrator rights.
+4. Run the setup file. It has no questions to answer: it shows a progress bar, installs for your user only (no administrator rights), puts Kyma in the Start menu and on the desktop, and starts it.
 
 The other artifact, **kyma-exe**, is the plain program without an installer. It needs WebView2 to be there already.
 
