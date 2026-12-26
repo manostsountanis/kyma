@@ -1,6 +1,6 @@
 // Deploy section of the Git view: runs the project's deploy command in a terminal tab,
 // after an explicit confirmation, because it publishes.
-import { state, on, emit } from './bus.js';
+import { state, on, emit, npm } from './bus.js';
 
 const key = (folder) => `kyma.deploy.${folder}`;
 
@@ -8,7 +8,7 @@ const key = (folder) => `kyma.deploy.${folder}`;
 async function detect(folder) {
   try {
     const pkg = JSON.parse(await window.api.fs.readFile(`${folder}/package.json`));
-    if (pkg.scripts?.deploy) return 'npm run deploy';
+    if (pkg.scripts?.deploy) return `${npm} run deploy`;
   } catch {}
   return '';
 }
@@ -18,7 +18,7 @@ export function init(el) {
     <h2>Deploy</h2>
     <label for="deploy-cmd">Deploy command</label>
     <div class="deploy-row">
-      <input id="deploy-cmd" spellcheck="false" autocomplete="off" placeholder="e.g. npm run deploy">
+      <input id="deploy-cmd" spellcheck="false" autocomplete="off" placeholder="e.g. ${npm} run deploy">
       <button id="deploy-run">Deploy</button>
     </div>
     <p id="deploy-note" class="muted" role="status"></p>`;

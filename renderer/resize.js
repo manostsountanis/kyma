@@ -2,6 +2,7 @@
 // Classic script loaded in <head> so saved sizes apply before the first paint.
 (() => {
   const root = document.documentElement;
+  if (navigator.platform.startsWith('Win')) root.classList.add('win'); // for the CSS and for isWin in bus.js
   const GAP = 6;
   const splits = {
     side: { key: 'kyma.sidebarW', prop: '--sidebar-w', def: 280, axis: 'x', sign: 1,

@@ -1,7 +1,7 @@
 # Kyma for Windows: Rust workspace. See docs/PLAN-WINDOWS.md.
 [workspace]
 resolver = "2"
-members = ["crates/kyma-core"]
+members = ["crates/kyma-core", "src-tauri"]
 
 [workspace.package]
 version = "0.1.0"

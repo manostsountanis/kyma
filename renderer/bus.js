@@ -10,6 +10,10 @@
 //         'preview:run' () start (or focus) the local preview | 'search:open' ('files' | 'text')
 const subs = {};
 export const state = { folder: null };
+// Windows differences: Ctrl for Cmd, PowerShell for a Unix shell. The class is set in resize.js, before the first paint.
+export const isWin = document.documentElement.classList.contains('win');
+// Plain `npm` in PowerShell is npm.ps1, which Windows refuses to run by default; npm.cmd always runs.
+export const npm = isWin ? 'npm.cmd' : 'npm';
 export const on = (ev, cb) => (subs[ev] ||= []).push(cb);
 export const emit = (ev, data) => (subs[ev] || []).forEach((cb) => cb(data));
 

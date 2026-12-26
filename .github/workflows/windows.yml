@@ -1,0 +1,37 @@
+name: Windows
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # No install scripts: the Windows app needs neither Electron nor node-pty
+      - run: npm ci --ignore-scripts
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test -p kyma-core --locked
+      # Also makes web/ first (beforeBuildCommand in src-tauri/tauri.conf.json)
+      - run: npm run tauri -- build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kyma-installer
+          path: target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyma-exe
+          path: target/release/kyma.exe
+          if-no-files-found: error
