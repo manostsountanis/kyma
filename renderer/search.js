@@ -1,6 +1,7 @@
-import { state, on, emit } from './bus.js';
+import { state, on, emit, isWin } from './bus.js';
 
 const MAX_SHOWN = 50;
+const KEYS = isWin ? { files: 'Ctrl+P', text: 'Ctrl+Shift+F' } : { files: '⌘P', text: '⇧⌘F' };
 const MODES = { files: 'Go to file', text: 'Find in files' };
 
 // Ranks a path for a query: substring of the file name > subsequence of the name > substring of the path > subsequence of the path. 0 = no match.
@@ -15,8 +16,8 @@ export function init(el) {
   el.innerHTML = `
     <div class="search-box" role="dialog" aria-modal="true" aria-label="Search">
       <div class="search-tabs" role="tablist" aria-label="Search mode">
-        <button type="button" role="tab" data-mode="files">Files <kbd>⌘P</kbd></button>
-        <button type="button" role="tab" data-mode="text">Text <kbd>⇧⌘F</kbd></button>
+        <button type="button" role="tab" data-mode="files">Files <kbd>${KEYS.files}</kbd></button>
+        <button type="button" role="tab" data-mode="text">Text <kbd>${KEYS.text}</kbd></button>
       </div>
       <input class="search-input" type="text" role="combobox" aria-expanded="true" aria-controls="search-list" aria-autocomplete="list" spellcheck="false" autocomplete="off">
       <p class="search-status muted" role="status" aria-live="polite"></p>
@@ -171,6 +172,8 @@ export function init(el) {
     e.stopPropagation();
     open(m);
   }, true);
-  document.querySelector('#tb-search')?.addEventListener('click', () => open('files'));
+  const btn = document.querySelector('#tb-search');
+  btn?.addEventListener('click', () => open('files'));
+  if (btn && isWin) btn.title = btn.title.replaceAll('Cmd', 'Ctrl');
   on('search:open', (m) => open(m === 'text' ? 'text' : 'files'));
 }

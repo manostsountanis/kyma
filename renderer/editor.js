@@ -54,7 +54,7 @@ export function init(tabsEl, editorEl) {
       model: null,
       theme: 'kyma-dark',
       automaticLayout: true, // ResizeObserver: covers window resize and grid changes
-      fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
+      fontFamily: 'ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace',
       fontSize: 13,
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
@@ -178,7 +178,7 @@ export function init(tabsEl, editorEl) {
         renderSideBySide: true,
         useInlineViewWhenSpaceIsLimited: false,
         automaticLayout: true,
-        fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
+        fontFamily: 'ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace',
         fontSize: 13,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
