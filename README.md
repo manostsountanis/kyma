@@ -23,7 +23,7 @@ A small Mac code workspace: files, a code editor, Git, a terminal and your saved
 
 ## Requirements
 
-- macOS (Windows is experimental and untested: see [docs/WINDOWS.md](docs/WINDOWS.md))
+- macOS, or Windows 10/11 with the separate Windows app, which is new and not yet tried on a real PC: see [docs/WINDOWS.md](docs/WINDOWS.md)
 - Node.js 20 or newer
 - `git` and the [GitHub CLI](https://cli.github.com) `gh` (Kyma's Connect GitHub button runs its login for you)
 - [Claude Code](https://claude.com/claude-code) installed as `claude`, for the Claude panel

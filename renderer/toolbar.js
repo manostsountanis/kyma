@@ -1,7 +1,9 @@
-import { state, on, emit, setFolder } from './bus.js';
+import { state, on, emit, setFolder, isWin } from './bus.js';
 
 const $ = (s) => document.querySelector(s);
-const LOGIN = 'gh auth login --hostname github.com --git-protocol https --web && gh auth setup-git';
+const LOGIN_ONLY = 'gh auth login --hostname github.com --git-protocol https --web';
+// Windows PowerShell 5.1 has no &&.
+const LOGIN = isWin ? `${LOGIN_ONLY}; if ($?) { gh auth setup-git }` : `${LOGIN_ONLY} && gh auth setup-git`;
 const LOGOUT = 'gh auth logout --hostname github.com';
 
 export function init(showView) {
@@ -10,7 +12,7 @@ export function init(showView) {
     if (!state.folder) showView('claude');
     emit('claude:new');
   });
-  $('#tb-new-terminal').addEventListener('click', () => emit('terminal:open', { title: 'zsh', command: '' }));
+  $('#tb-new-terminal').addEventListener('click', () => emit('terminal:open', { title: isWin ? 'PowerShell' : 'zsh', command: '' }));
   on('folder', (p) => $('#open-folder').setAttribute('aria-label', `Project ${p.split('/').pop() || p}, open another folder`));
 
   // Branch indicator, fed by the git panel.
@@ -221,8 +223,11 @@ function initGitHub() {
   btn.addEventListener('click', async () => {
     if (!pop.hidden) return close();
     if (!gh.installed) {
-      run('Install gh', 'brew install gh');
-      return show([p('Installing the GitHub CLI with Homebrew in the terminal below. When it finishes, click Connect GitHub.')], 'status');
+      run('Install gh', isWin ? 'winget install --id GitHub.cli --exact --source winget' : 'brew install gh');
+      return show([p(isWin
+        // A running program does not see the PATH an installer has just changed.
+        ? 'Installing the GitHub CLI with winget in the terminal below. When it finishes, close Kyma, open it again and click Connect GitHub.'
+        : 'Installing the GitHub CLI with Homebrew in the terminal below. When it finishes, click Connect GitHub.')], 'status');
     }
     if (gh.connected) {
       return show([

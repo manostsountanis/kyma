@@ -15,6 +15,11 @@
   --font: -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
+:root.win {
+  color-scheme: dark; /* Windows scroll bars and lists are light and wide otherwise */
+  --font: "Segoe UI", sans-serif;
+  --mono: "Cascadia Mono", Consolas, monospace;
+}
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {

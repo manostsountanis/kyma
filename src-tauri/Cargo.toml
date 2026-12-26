@@ -1,0 +1,15 @@
+[package]
+name = "kyma"
+description = "Kyma for Windows: the window, and one command per entry of preload.js."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+kyma-core = { path = "../crates/kyma-core" }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"

@@ -54,7 +54,7 @@ export function init(el) {
 
   function showDir() {
     const d = localStorage.getItem(DIR);
-    $('.repos-dir-path').textContent = d ? d.replace(/^\/Users\/[^/]+/, '~') : 'asked on first clone';
+    $('.repos-dir-path').textContent = d ? d.replace(/^([A-Z]:)?\/Users\/[^/]+/, '~') : 'asked on first clone';
     $('.repos-dir-path').title = d || '';
     $('.repos-dir-change').hidden = !d;
   }

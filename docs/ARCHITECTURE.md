@@ -98,6 +98,25 @@ Session titles are kept in memory only and are never written to Kyma's own stora
 
 Sessions run over SSH or later moved to another folder are stored elsewhere and are not listed.
 
+## Windows
+
+The Windows app shows the same `renderer/` inside Tauri 2 (WebView2), with the system code in Rust. The plan is in [PLAN-WINDOWS.md](PLAN-WINDOWS.md); installing and building is in [WINDOWS.md](WINDOWS.md).
+
+```
+crates/kyma-core/        the Rust counterpart of src/main/*.js, without any GUI code
+src-tauri/               the window, and one command per preload.js entry
+renderer/tauri-api.js    window.api on top of Tauri; does nothing in the Electron app
+build/web.mjs            copies renderer/, Monaco and xterm into web/app/, which Tauri embeds
+```
+
+- **Contract.** `preload.js` stays the one description of `window.api`. An entry `git:createBranch` is the command `git_create_branch` in `src-tauri/src/commands.rs`. The events keep their names: `pty:data`, `pty:exit`, `git:changed`.
+- **Paths** reach the window with `/` on Windows too, so panels never handle a backslash.
+- **Order of keystrokes.** Commands run on background threads. `tauri-api.js` sends the next write of a terminal only when the previous one has returned, and joins what was typed meanwhile.
+- **Early output.** A shell may print before `pty.create` has returned its id. `tauri-api.js` holds that output until the terminal panel knows the id.
+- **Platform differences** in panels go through `isWin` in `bus.js` and the `win` class on `<html>`. The `tauri` class marks the native title bar.
+- **Confirmation dialogs.** Tauri's dialog plugin replaces `window.confirm` with one that returns a promise, which would count as "yes" everywhere. `src-tauri/src/main.rs` keeps the original; do not remove that.
+- **Content-Security-Policy.** `build/web.mjs` adds Tauri's own channel to `connect-src` in the copy only, and stops if the result differs from the policy in `tauri.conf.json`.
+
 ## Not done yet
 
 - Signing with an Apple Developer ID and notarisation. The `.app` is ad-hoc signed; see [PACKAGING.md](PACKAGING.md).

@@ -1,6 +1,6 @@
 // Preview section of the Git view: runs the project on a local server in a terminal tab
 // and opens the address it prints, so changes can be checked before Deploy.
-import { state, on, emit } from './bus.js';
+import { state, on, emit, isWin, npm } from './bus.js';
 
 const key = (folder) => `kyma.preview.${folder}`;
 const STEP = 'Step 1: check your changes here on your computer, then Deploy below.';
@@ -10,10 +10,10 @@ async function detect(folder) {
   try {
     const { scripts = {} } = JSON.parse(await window.api.fs.readFile(`${folder}/package.json`));
     const name = ['dev', 'start', 'serve', 'preview'].find((s) => scripts[s]);
-    if (name) return `npm run ${name}`;
+    if (name) return `${npm} run ${name}`;
   } catch {}
   try {
-    if ((await window.api.fs.readDir(folder)).some((e) => e.name === 'index.html' && !e.isDir)) return 'python3 -m http.server 4173';
+    if ((await window.api.fs.readDir(folder)).some((e) => e.name === 'index.html' && !e.isDir)) return `${isWin ? 'python' : 'python3'} -m http.server 4173`;
   } catch {}
   return '';
 }
@@ -23,7 +23,7 @@ export function init(el) {
     <h2>Preview</h2>
     <label for="preview-cmd">Local server command</label>
     <div class="deploy-row">
-      <input id="preview-cmd" spellcheck="false" autocomplete="off" placeholder="e.g. npm run dev">
+      <input id="preview-cmd" spellcheck="false" autocomplete="off" placeholder="e.g. ${npm} run dev">
       <button id="preview-run">Run preview</button>
     </div>
     <div class="deploy-row" id="preview-url-row" hidden>

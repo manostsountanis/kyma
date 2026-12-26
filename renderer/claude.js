@@ -1,7 +1,9 @@
-import { state, on, emit, setFolder } from './bus.js';
+import { state, on, emit, setFolder, isWin } from './bus.js';
 
 // Same rule as src/main/claude.js; the id is typed into a shell, so never trust it blindly.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+// PowerShell would pick npm's claude.ps1, which Windows refuses to run by default; cmd picks claude.exe or claude.cmd.
+const CLAUDE = isWin ? 'cmd /c claude' : 'claude';
 const NEED_FOLDER = 'Open a project folder first, so the session is saved with it.';
 const EXPANDED = 'kyma.claude.expanded'; // project folders only; titles stay in memory
 
@@ -53,7 +55,7 @@ export function init(el) {
       document.querySelector('#open-folder').click();
       return;
     }
-    emit('terminal:open', { title: 'Claude', command: 'claude', cwd: state.folder });
+    emit('terminal:open', { title: 'Claude', command: CLAUDE, cwd: state.folder });
   }
 
   // Always in the session's own folder: claude --resume only finds a session from there.
@@ -62,7 +64,7 @@ export function init(el) {
     localStorage.setItem('kyma.lastSession', s.id);
     if (cwd !== state.folder) setFolder(cwd);
     const short = s.title.length > 24 ? s.title.slice(0, 23) + '…' : s.title;
-    emit('terminal:open', { title: short, command: `claude --resume ${s.id}`, cwd });
+    emit('terminal:open', { title: short, command: `${CLAUDE} --resume ${s.id}`, cwd });
   }
 
   function row(s, cwd, current) {

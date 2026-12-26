@@ -10,7 +10,9 @@
     "postinstall": "node build/postinstall.js",
     "test": "node --test \"test/*.test.js\"",
     "icon": "electron build/icon.js",
-    "dist": "node build/dist.mjs"
+    "dist": "node build/dist.mjs",
+    "web": "node build/web.mjs",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",
@@ -20,6 +22,7 @@
     "node-pty": "^1.1.0"
   },
   "devDependencies": {
-    "@electron/packager": "^20.3.1"
+    "@electron/packager": "^20.3.1",
+    "@tauri-apps/cli": "^2.13.1"
   }
 }

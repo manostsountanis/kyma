@@ -1,4 +1,4 @@
-import { state, on, emit } from './bus.js';
+import { state, on, emit, isWin } from './bus.js';
 
 const ANSI = /\x1b\[[0-?]*[ -\/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][0-9A-Za-z]/g;
 // The lookahead needs a character after the URL, so a URL cut at a chunk boundary is not taken half-read.
@@ -6,6 +6,8 @@ const LOCAL_URL = /https?:\/\/(localhost|127\.0\.0\.1|\[::1?\]|0\.0\.0\.0):\d{1,
 
 // First local URL in text (escape codes removed); 0.0.0.0 and [::] are bind-all addresses, not browsable.
 export function findLocalUrl(text) {
+  // The Windows console often moves the cursor to the next line instead of printing a line end; without this the URL would run into the next line.
+  if (isWin) text = text.replace(/\x1b\[[\d;]*[Hf]/g, '\n');
   const m = text.replace(ANSI, '').match(LOCAL_URL);
   return m && m[0].replace(/\/\/(0\.0\.0\.0|\[::\])/, '//localhost');
 }
@@ -75,7 +77,7 @@ export function init(tabsEl, termEl) {
     started = true;
     cwd ||= state.folder;
     // A resumed Claude session already open in a tab gets focused, not started twice.
-    const key = command?.startsWith('claude --resume ') ? `${cwd}\n${command}` : null;
+    const key = command && /^(cmd \/c )?claude --resume /.test(command) ? `${cwd}\n${command}` : null;
     const existing = key && [...terms].find(([, t]) => t.key === key);
     if (existing) return select(existing[0]);
     if (opening.has(key)) return;
@@ -84,14 +86,16 @@ export function init(tabsEl, termEl) {
     pane.className = 'term-pane';
     termEl.append(pane);
 
-    const term = new Terminal({ theme, fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace', fontSize: 12, cursorBlink: true });
+    const term = new Terminal({ theme, fontFamily: 'ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace', fontSize: 12, cursorBlink: true });
     const fit = new FitAddon.FitAddon();
     term.loadAddon(fit);
     term.open(pane);
     fit.fit();
 
+    const paste = () => navigator.clipboard.readText().then((s) => term.paste(s));
     // Handle Cmd+C/V ourselves; preventDefault keeps the app menu from doing it a second time.
     term.attachCustomKeyEventHandler((e) => {
+      if (isWin) return winKey(e);
       if (e.type !== 'keydown' || !e.metaKey) return true;
       if (e.key === 'c' && term.hasSelection()) {
         e.preventDefault();
@@ -100,11 +104,27 @@ export function init(tabsEl, termEl) {
       }
       if (e.key === 'v') {
         e.preventDefault();
-        navigator.clipboard.readText().then((s) => term.paste(s));
+        paste();
         return false;
       }
       return true;
     });
+
+    // Ctrl+V pastes; Ctrl+C copies a selection and otherwise interrupts, as always. With Shift they never reach the shell.
+    // keyCode, because e.key is another letter on a Greek or Cyrillic layout. AltGr reports as Ctrl+Alt.
+    function winKey(e) {
+      if (e.type !== 'keydown' || !e.ctrlKey || e.altKey || e.metaKey) return true;
+      const copy = e.keyCode === 67, selected = term.hasSelection();
+      if (!copy && e.keyCode !== 86) return true;
+      if (copy && !selected && !e.shiftKey) return true;
+      e.preventDefault();
+      if (!copy) paste();
+      else if (selected) {
+        navigator.clipboard.writeText(term.getSelection());
+        term.clearSelection(); // so that the next Ctrl+C interrupts
+      }
+      return false;
+    }
 
     const id = await window.api.pty.create({ cwd, cols: term.cols, rows: term.rows });
 
@@ -112,7 +132,7 @@ export function init(tabsEl, termEl) {
     tab.className = 'tab';
     tab.setAttribute('role', 'tab');
     const label = document.createElement('span');
-    label.textContent = title || (cwd ? cwd.split('/').pop() : 'zsh');
+    label.textContent = title || (cwd ? cwd.split('/').pop() : isWin ? 'PowerShell' : 'zsh');
     tab.title = cwd || '';
     const x = document.createElement('span');
     x.className = 'close';
